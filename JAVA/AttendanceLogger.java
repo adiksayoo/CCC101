@@ -4,51 +4,52 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Scanner;
 
-public class AttendanceLogger {
+
+public class BasicFileHandling {
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
 
-        // 1. Ask for the number of students present
-        System.out.print("Enter the number of students present: ");
+        System.out.println("Enter the number of students present: ");
         int numStudents = input.nextInt();
-        input.nextLine(); // Clears the leftover newline so nextLine() works inside the loop
+        input.nextLine();
 
-        // 2. Write the title and names to attendance.txt using try-with-resources
-        // We omit 'true' in FileWriter so it overwrites the file instead of appending.
-        // This ensures today's new attendance list completely replaces the previous day's record.
-        try (FileWriter writer = new FileWriter("attendance.txt")) {
-            writer.write("Attendance for Programming 101\n");
+
+        System.out.println("File Name?: ");
+        String fileName = input.nextLine();
+        try (FileWriter writer = new FileWriter(fileName)) {
+            writer.write("================================\n");
+            writer.write("     Attendance of CCC101     \n");
+            writer.write("================================\n");
+            writer.write("--------------------------------\n");
 
             for (int i = 1; i <= numStudents; i++) {
-                System.out.print("Enter name of student " + i + ": ");
-                String name = input.nextLine();
-                writer.write(name + "\n");
+                System.out.println("Enter name of student " + i + ": ");
+                String studentName = input.nextLine();
+                writer.write("\n" + studentName);
             }
-            System.out.println("\nAttendance saved successfully!\n");
-
         } catch (IOException e) {
-            System.out.println("Error writing to attendance.txt: " + e.getMessage());
+            System.out.println("An error occurred while writing to the file.");
         }
 
-        // 3. Read the file back and display its contents and student count
-        File file = new File("attendance.txt");
-        try (Scanner reader = new Scanner(file)) {
-            int lineCount = 0;
-
-            while (reader.hasNextLine()) {
-                String line = reader.nextLine();
+        File file = new File(fileName);
+        try (Scanner fileReader = new Scanner(file)) {
+            int count = 0;
+            while (fileReader.hasNextLine()) {
+                String line = fileReader.nextLine();
                 System.out.println(line);
-                lineCount++;
+                count++;
             }
 
-            // Subtract 1 so we do not count the title line
-            int studentCount = lineCount - 1;
-            System.out.println("Total students recorded: " + studentCount);
-
-        } catch (FileNotFoundException e) {
-            System.out.println("Error: attendance.txt was not found.");
+            int studentCount = count - 5;
+            System.out.println("");
+            System.out.println("--------------------------------");
+            System.out.println("===============================");
+            System.out.println("Total number of students present: " + studentCount);
+            System.out.println("================================");
         }
 
-        input.close();
+        catch (FileNotFoundException e) {
+            System.out.println("File not found.");
+        }
     }
 }
