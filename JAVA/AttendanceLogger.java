@@ -1,62 +1,54 @@
-import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.Scanner;
 
 public class AttendanceLogger {
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
 
-        // Ask for the number of students present
-        System.out.print("Enter number of students present: ");
-        int count = input.nextInt();
-        input.nextLine(); // consume leftover Enter
+        // 1. Ask for the number of students present
+        System.out.print("Enter the number of students present: ");
+        int numStudents = input.nextInt();
+        input.nextLine(); // Clears the leftover newline so nextLine() works inside the loop
 
-        // Ask for the name of each student
-        String[] names = new String[count];
-        for (int i = 0; i < count; i++) {
-            System.out.print("Enter name of student " + (i + 1) + ": ");
-            names[i] = input.nextLine();
-        }
+        // 2. Write the title and names to attendance.txt using try-with-resources
+        // We omit 'true' in FileWriter so it overwrites the file instead of appending.
+        // This ensures today's new attendance list completely replaces the previous day's record.
+        try (FileWriter writer = new FileWriter("attendance.txt")) {
+            writer.write("Attendance for Programming 101\n");
 
-        // Write to the file. FileWriter without "true" OVERWRITES the file.
-        // I chose to overwrite because the file should hold only today's
-        // attendance. Appending would mix it with the previous run's list.
-        try (PrintWriter writer = new PrintWriter(new FileWriter("attendance.txt"))) {
-            writer.println("Attendance for Programming 101");
-            for (int i = 0; i < count; i++) {
-                writer.println(names[i]);
+            for (int i = 1; i <= numStudents; i++) {
+                System.out.print("Enter name of student " + i + ": ");
+                String name = input.nextLine();
+                writer.write(name + "\n");
             }
-            System.out.println();
-            System.out.println("Attendance saved.");
+            System.out.println("\nAttendance saved successfully!\n");
+
         } catch (IOException e) {
-            System.out.println("Error: cannot write to the file.");
+            System.out.println("Error writing to attendance.txt: " + e.getMessage());
         }
 
-        // Read the file back and display everything
-        System.out.println();
-        System.out.println("===== SAVED ATTENDANCE =====");
-        try (BufferedReader reader = new BufferedReader(new FileReader("attendance.txt"))) {
-            String line = reader.readLine();
+        // 3. Read the file back and display its contents and student count
+        File file = new File("attendance.txt");
+        try (Scanner reader = new Scanner(file)) {
             int lineCount = 0;
 
-            while (line != null) {
+            while (reader.hasNextLine()) {
+                String line = reader.nextLine();
                 System.out.println(line);
                 lineCount++;
-                line = reader.readLine();
             }
 
-            // The title line is not counted as a student
-            int students = lineCount - 1;
-            System.out.println("============================");
-            System.out.println("Number of students recorded: " + students);
+            // Subtract 1 so we do not count the title line
+            int studentCount = lineCount - 1;
+            System.out.println("Total students recorded: " + studentCount);
+
         } catch (FileNotFoundException e) {
             System.out.println("Error: attendance.txt was not found.");
-        } catch (IOException e) {
-            System.out.println("Error: cannot read the file.");
         }
+
+        input.close();
     }
 }
